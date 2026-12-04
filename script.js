@@ -2765,7 +2765,7 @@ function renderBudgetsList() {
                     ${exceeded ? '<span style="color:#ef4444; font-size:0.75rem;">¡Superaste el presupuesto!</span>' : ''}
                     ${b.dueDate ? `<div style="font-size:0.78rem; color:#64748b; margin-top:4px;"><i class="fas fa-calendar"></i> Vence: ${formatDate(b.dueDate)} <span style="color:${dueInfo.color}; font-weight:600;">(${dueInfo.label})</span></div>` : ''}
                     <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-                        <button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px; display:flex; align-items:center; gap:4px; ${b.replicated ? 'background:#10b981; color:#fff; border-color:#10b981;' : ''}" onclick="replicateBudgetToNextMonth('${b.id}')" title="${b.replicated ? 'Ya replicado al mes siguiente (podés volver a hacerlo)' : 'Replicar este presupuesto al mes siguiente'}">
+                        <button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px; display:flex; align-items:center; gap:4px; ${b.replicated ? 'background:#10b981; color:#fff; border-color:#10b981;' : ''}" onclick="replicateBudgetToNextMonth('${b.id}')" title="${b.replicated ? 'Ya replicado al mes siguiente (tocá de nuevo para desmarcar)' : 'Replicar este presupuesto al mes siguiente'}">
                             <i class="fas ${b.replicated ? 'fa-check-circle' : 'fa-calendar-plus'}"></i> ${b.replicated ? 'Replicado' : 'Replicar mes sig.'}
                         </button>
                         <button class="btn-primary" style="font-size:0.78rem; padding:5px 10px; display:flex; align-items:center; gap:4px;" onclick="addTransactionFromBudget('${b.categoryId}', ${b.amount})" title="Agregar gasto autocompletado para esta categoría">
@@ -3877,7 +3877,13 @@ window.openExtraExpensesModal = () => {
 window.replicateBudgetToNextMonth = (budgetId) => {
     const budget = budgets.find(b => b.id === budgetId);
     if (!budget) return;
-    
+
+    // Si ya estaba marcado como replicado, el segundo toque solo lo desmarca
+    if (budget.replicated) {
+        updateBudget(budgetId, { replicated: false });
+        return;
+    }
+
     // Calcular el mes siguiente
     const [year, month] = budget.month.split('-').map(Number);
     let nextMonthVal = month + 1;
@@ -3887,7 +3893,7 @@ window.replicateBudgetToNextMonth = (budgetId) => {
         nextYearVal += 1;
     }
     const nextMonthStr = `${nextYearVal}-${String(nextMonthVal).padStart(2, '0')}`;
-    
+
     const existing = budgets.find(b => b.categoryId === budget.categoryId && b.month === nextMonthStr);
     if (existing) {
         const cat = categories.find(c => c.id === budget.categoryId);
