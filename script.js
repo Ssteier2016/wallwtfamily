@@ -2765,8 +2765,8 @@ function renderBudgetsList() {
                     ${exceeded ? '<span style="color:#ef4444; font-size:0.75rem;">¡Superaste el presupuesto!</span>' : ''}
                     ${b.dueDate ? `<div style="font-size:0.78rem; color:#64748b; margin-top:4px;"><i class="fas fa-calendar"></i> Vence: ${formatDate(b.dueDate)} <span style="color:${dueInfo.color}; font-weight:600;">(${dueInfo.label})</span></div>` : ''}
                     <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-                        <button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px; display:flex; align-items:center; gap:4px;" onclick="replicateBudgetToNextMonth('${b.id}')" title="Replicar este presupuesto al mes siguiente">
-                            <i class="fas fa-calendar-plus"></i> Replicar mes sig.
+                        <button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px; display:flex; align-items:center; gap:4px; ${b.replicated ? 'background:#10b981; color:#fff; border-color:#10b981;' : ''}" onclick="replicateBudgetToNextMonth('${b.id}')" title="${b.replicated ? 'Ya replicado al mes siguiente (podés volver a hacerlo)' : 'Replicar este presupuesto al mes siguiente'}">
+                            <i class="fas ${b.replicated ? 'fa-check-circle' : 'fa-calendar-plus'}"></i> ${b.replicated ? 'Replicado' : 'Replicar mes sig.'}
                         </button>
                         <button class="btn-primary" style="font-size:0.78rem; padding:5px 10px; display:flex; align-items:center; gap:4px;" onclick="addTransactionFromBudget('${b.categoryId}', ${b.amount})" title="Agregar gasto autocompletado para esta categoría">
                             <i class="fas fa-plus"></i> Agregar gasto
@@ -3894,6 +3894,7 @@ window.replicateBudgetToNextMonth = (budgetId) => {
         const catName = cat ? cat.name : 'esta categoría';
         if (confirm(`Ya existe un presupuesto para "${catName}" en el siguiente mes (${nextMonthStr}). ¿Deseas actualizar su monto a ${formatCurrency(budget.amount)}?`)) {
             updateBudget(existing.id, { amount: budget.amount });
+            updateBudget(budgetId, { replicated: true });
         }
     } else {
         addBudget({
@@ -3901,6 +3902,7 @@ window.replicateBudgetToNextMonth = (budgetId) => {
             amount: budget.amount,
             month: nextMonthStr
         });
+        updateBudget(budgetId, { replicated: true });
     }
 };
 
