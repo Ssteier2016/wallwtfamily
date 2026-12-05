@@ -147,6 +147,7 @@
                     <div class="filter-bar">
                         <select id="filterType" class="filter-select"><option value="all">Todas</option><option value="ingreso">Ingresos</option><option value="gasto">Gastos</option></select>
                         <select id="filterAccount" class="filter-select"><option value="all">Todas las billeteras</option></select>
+                        <input type="text" id="filterCategorySearch" class="filter-select" placeholder="Buscar categoría...">
                         <select id="filterCategory" class="filter-select"><option value="all">Todas las categorías</option></select>
                         <input type="month" id="filterMonth" class="filter-date">
                         <button class="btn-filter-clear" id="clearFilters">Limpiar</button>
@@ -722,7 +723,7 @@
                     </div>
                 </div>
                 <div class="form-group"><label>Fecha</label><input type="date" id="date" required></div>
-                <div class="form-group" id="categoryFormGroup"><label>Categoría</label><select id="categoryId" required></select></div>
+                <div class="form-group" id="categoryFormGroup"><label>Categoría</label><input type="text" id="categoryIdSearch" placeholder="Buscar categoría..." style="margin-bottom:6px;"><select id="categoryId" required></select></div>
                 <div class="form-group"><label id="accIdLabel">Billetera</label><select id="accId" required></select></div>
                 <div class="form-group" id="destAccGroup" style="display:none;"><label>Billetera Destino</label><select id="destAccId"></select></div>
                 <div class="form-group"><label>Nota / Comentario</label><textarea id="note" rows="2" placeholder="Opcional"></textarea></div>
@@ -770,7 +771,7 @@
             <div class="modal-header"><h3>Presupuesto</h3><button class="modal-close">&times;</button></div>
             <form id="budgetForm">
                 <input type="hidden" id="budgetId">
-                <div class="form-group"><label>Categoría</label><select id="budgetCategoryId" required></select></div>
+                <div class="form-group"><label>Categoría</label><input type="text" id="budgetCategoryIdSearch" placeholder="Buscar categoría..." style="margin-bottom:6px;"><select id="budgetCategoryId" required></select></div>
                 <div class="form-group"><label>Monto presupuestado (ARS)</label><input type="number" id="budgetAmount" step="0.01" required></div>
                 <div class="form-group"><label>Mes</label><input type="month" id="budgetMonth" required></div>
                 <div class="form-group"><label>Fecha de vencimiento (opcional)</label><input type="date" id="budgetDueDate"></div>

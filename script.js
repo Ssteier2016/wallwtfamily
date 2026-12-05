@@ -3740,6 +3740,25 @@ function buildCategoryOptions(selectedVal, includeAll) {
     return html;
 }
 
+// Filtra las <option> de un <select> de categorías según lo que se escribe en
+// el input de búsqueda asociado. Funciona igual en el picker nativo de
+// escritorio y de celular, porque ambos respetan option.hidden.
+function setupCategorySearch(searchInputId, selectId) {
+    const input = document.getElementById(searchInputId);
+    const select = document.getElementById(selectId);
+    if (!input || !select) return;
+    input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        Array.from(select.options).forEach(opt => {
+            opt.hidden = q !== '' && !opt.textContent.toLowerCase().includes(q);
+        });
+        Array.from(select.querySelectorAll('optgroup')).forEach(og => {
+            const anyVisible = Array.from(og.querySelectorAll('option')).some(o => !o.hidden);
+            og.hidden = !anyVisible;
+        });
+    });
+}
+
 function updateFilters() {
     const accSelect = document.getElementById('filterAccount');
     if (accSelect) { const val = accSelect.value; accSelect.innerHTML = '<option value="all">Todas las billeteras</option>' + accounts.map(a => `<option value="${a.id}" ${val===a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join(''); }
@@ -3828,6 +3847,8 @@ function updateBudgetCurrentSpentDisplay() {
 window.editBudget = (id) => {
     const budget = budgets.find(b => b.id === id);
     if (!budget) return;
+    const budgetCategoryIdSearch = document.getElementById('budgetCategoryIdSearch');
+    if (budgetCategoryIdSearch) budgetCategoryIdSearch.value = '';
     document.getElementById('budgetId').value = budget.id;
     document.getElementById('budgetCategoryId').value = budget.categoryId;
     document.getElementById('budgetAmount').value = budget.amount;
@@ -3973,6 +3994,8 @@ window.editTransaction = (id) => {
     document.getElementById('transactionId').value = id || '';
     document.getElementById('date').value = new Date().toISOString().split('T')[0];
     document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    const categoryIdSearch = document.getElementById('categoryIdSearch');
+    if (categoryIdSearch) categoryIdSearch.value = '';
     
     updateFilters();
     
@@ -4267,7 +4290,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeData();
     refreshAllViews();
     switchView('dashboard');
-    
+
+    setupCategorySearch('filterCategorySearch', 'filterCategory');
+    setupCategorySearch('categoryIdSearch', 'categoryId');
+    setupCategorySearch('budgetCategoryIdSearch', 'budgetCategoryId');
+
     document.querySelectorAll('.nav-item').forEach(item => {
         item.addEventListener('click', (e) => { e.preventDefault(); switchView(item.dataset.view); });
     });
@@ -4285,6 +4312,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('budgetAmount').value = '';
         document.getElementById('budgetMonth').value = new Date().toISOString().slice(0,7);
         document.getElementById('budgetDueDate').value = '';
+        const budgetCategoryIdSearch = document.getElementById('budgetCategoryIdSearch');
+        if (budgetCategoryIdSearch) budgetCategoryIdSearch.value = '';
         updateBudgetCurrentSpentDisplay();
         openModal('budgetModal');
     });
@@ -4457,10 +4486,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const filterAccount = document.getElementById('filterAccount');
         const filterCategory = document.getElementById('filterCategory');
         const filterMonth = document.getElementById('filterMonth');
+        const filterCategorySearch = document.getElementById('filterCategorySearch');
         if (filterType) filterType.value = 'all';
         if (filterAccount) filterAccount.value = 'all';
         if (filterCategory) filterCategory.value = 'all';
         if (filterMonth) filterMonth.value = '';
+        if (filterCategorySearch) {
+            filterCategorySearch.value = '';
+            filterCategorySearch.dispatchEvent(new Event('input'));
+        }
         renderTransactionsList();
     });
     document.getElementById('filterType')?.addEventListener('change', renderTransactionsList);
